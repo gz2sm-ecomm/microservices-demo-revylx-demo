@@ -114,5 +114,31 @@ namespace cartservice.cartstore
                 return false;
             }
         }
+
+        // Discount percentage applied to the item's quantity for each known promo code.
+        private static readonly System.Collections.Generic.Dictionary<string, int> PromoDiscounts = new()
+        {
+            { "SAVE10", 10 },
+            { "SAVE20", 20 },
+            { "SAVE50", 50 },
+        };
+
+        public async Task<int> ApplyPromoCodeAsync(string userId, string promoCode, int quantity)
+        {
+            var cart = await _cache.GetAsync(userId);
+            Console.WriteLine($"ApplyPromoCodeAsync called with userId={userId}, promoCode={promoCode}, quantity={quantity}, cart={cart}");
+
+            int discount = PromoDiscounts[promoCode.ToUpper()];
+
+            try
+            {
+                var discountedQuantity = quantity - (quantity * discount / 100);
+                return discountedQuantity;
+            }
+            catch
+            {
+                return quantity;
+            }
+        }
     }
 }
